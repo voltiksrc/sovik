@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "index.h"
+
 #define NARU_VERSION "0.1"
 
 void help(void) {
@@ -10,7 +12,8 @@ void help(void) {
     puts("Commands:");
     puts("    add      Install a package.");
     puts("    del      Remove a package.");
-    puts("    upd      Update installed packages");
+    puts("    upd      Update installed packages.");
+    puts("    query    Search for a package.");
     putchar('\n');
     puts("Options:");
     puts("  --help,    Show this help message.");
@@ -24,7 +27,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    // set flag to argument after the executable name
+    // set the command or flag, to the argument after the executable name
     char *arg = argv[1];
 
     if (strcmp(arg, "--help") == 0) {
@@ -38,12 +41,15 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
+    // make sure that proper arguments are provided
     if (argc < 3 && (strcmp(arg, "add") == 0 || strcmp(arg, "del") == 0)) {
         fprintf(stderr, "naru: please provide some package(s)\n");
         return 1;
     }
 
     if (strcmp(arg, "add") == 0) {
+        parse_index("NARUINDEX");
+
         for (int i = 2; i < argc; i++) {
             printf("naru: installing %s..\n", argv[i]);
         }
@@ -55,6 +61,11 @@ int main(int argc, char *argv[]) {
         return 0;
     } else if (strcmp(arg, "upd") == 0) {
         printf("naru: updating installed packages..\n");
+        return 0;
+    } else if (strcmp(arg, "query") == 0) {
+        for (int i = 2; i < argc; i++) {
+            printf("naru: found %s\n", argv[i]);
+        }
         return 0;
     } else {
         fprintf(stderr, "naru: unknown option or command '%s'\n", arg);
