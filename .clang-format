@@ -1,0 +1,11 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+
+Language: C
+
+UseTab: Never
+BreakBeforeBraces: Attach
+PointerAlignment: Right
+ColumnLimit: 100
+SortIncludes: Never
