@@ -6,10 +6,16 @@
 void help(void) {
     puts("naru - binary package manager");
     putchar('\n');
-    puts("usage: naru <option> [packages...]");
+    puts("usage: naru <commands|options> [packages...]");
+    puts("Commands:");
+    puts("    add      Install a package.");
+    puts("    del      Remove a package.");
+    puts("    upd      Update installed packages");
+    putchar('\n');
     puts("Options:");
     puts("  --help,    Show this help message.");
     puts("  --version, Show naru's version.");
+    putchar('\n');
 }
 
 int main(int argc, char *argv[]) {
@@ -25,13 +31,33 @@ int main(int argc, char *argv[]) {
         help();
         return 0;
     } else if (strcmp(arg, "--version") == 0) {
-        printf("naru: %s\n", NARU_VERSION);
+        printf("naru: v%s\n", NARU_VERSION);
         return 0;
     } else if (arg[0] == '-') {
         fprintf(stderr, "naru: unknown flag '%s'\n", arg);
         return 1;
+    }
+
+    if (argc < 3 && (strcmp(arg, "add") == 0 || strcmp(arg, "del") == 0)) {
+        fprintf(stderr, "naru: please provide some package(s)\n");
+        return 1;
+    }
+
+    if (strcmp(arg, "add") == 0) {
+        for (int i = 2; i < argc; i++) {
+            printf("naru: installing %s..\n", argv[i]);
+        }
+        return 0;
+    } else if (strcmp(arg, "del") == 0) {
+        for (int i = 2; i < argc; i++) {
+            printf("naru: removing %s..\n", argv[i]);
+        }
+        return 0;
+    } else if (strcmp(arg, "upd") == 0) {
+        printf("naru: updating installed packages..\n");
+        return 0;
     } else {
-        fprintf(stderr, "naru: unknown option or command.\n");
+        fprintf(stderr, "naru: unknown option or command '%s'\n", arg);
         return 1;
     }
 }
