@@ -26,7 +26,27 @@ int parse_index(const char *path) {
         return 1;
     }
 
-    // todo: parse the entries n shi
+    char line[1024];
+
+    while (fgets(line, sizeof(line), f) != NULL) {
+        switch (line[0]) {
+        case 'P':
+            printf("%s", &line[2]);
+            break;
+
+        case 'V':
+            printf("%s", &line[2]);
+            break;
+
+        case 'D':
+            printf("%s", &line[2]);
+            break;
+
+        case 'R':
+            printf("%s", &line[2]);
+            break;
+        }
+    }
 
     fclose(f);
     return 0;
