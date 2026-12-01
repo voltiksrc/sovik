@@ -42,13 +42,16 @@ int main(int argc, char *argv[]) {
     }
 
     // make sure that proper arguments are provided
-    if (argc < 3 && (strcmp(arg, "add") == 0 || strcmp(arg, "del") == 0)) {
+    if (argc < 3 &&
+        (strcmp(arg, "add") == 0 || strcmp(arg, "del") == 0 || strcmp(arg, "query") == 0)) {
         fprintf(stderr, "naru: please provide some package(s)\n");
         return 1;
     }
 
     if (strcmp(arg, "add") == 0) {
-        parse_index("NARUINDEX");
+        if (parse_index("NARUINDEX") != 0) {
+            return 1;
+        }
 
         for (int i = 2; i < argc; i++) {
             printf("naru: installing %s..\n", argv[i]);
