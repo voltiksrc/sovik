@@ -1,4 +1,4 @@
 build/main.o: \
   src/main.c \
-  include/index.h
-include/index.h:
+  include/naru.h
+include/naru.h:

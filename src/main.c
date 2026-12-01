@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "index.h"
+#include "naru.h"
 
 #define NARU_VERSION "0.1"
 
