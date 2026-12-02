@@ -1,6 +1,8 @@
 #ifndef NARU_H
 #define NARU_H
 
+#include <stddef.h>
+
 struct Package {
     char name[128];
     char version[64];
@@ -10,6 +12,12 @@ struct Package {
     char sha256[65];
 };
 
-int parse_index(const char *path);
+struct Index {
+    struct Package *packages;
+    size_t count;
+    size_t capacity;
+};
+
+int parse_index(const char *path, struct Index *index);
 
 #endif

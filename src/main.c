@@ -16,8 +16,8 @@ void help(void) {
     puts("    query    Search for a package.");
     putchar('\n');
     puts("Options:");
-    puts("  --help,    Show this help message.");
-    puts("  --version, Show naru's version.");
+    puts("  --help     Show this help message.");
+    puts("  --version  Show naru's version.");
     putchar('\n');
 }
 
