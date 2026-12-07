@@ -3,7 +3,7 @@
 #include <stdlib.h>
 
 /* public data structs */
-#include "naru.h"
+#include "sovik.h"
 
 /* types */
 #include <stddef.h>
@@ -59,17 +59,17 @@ int parse_index(const char *path, struct Index *index) {
         return 1;
     }
 
-    // create a magic bytes buffer to identify NARUINDEX files
-    char mbytes[7];
+    // create a magic bytes buffer to identify SOVIKINDEX files
+    char mbytes[9];
 
-    if (fgets(mbytes, 7, f) == NULL) {
+    if (fgets(mbytes, 9, f) == NULL) {
         fprintf(stderr, "index file header could not be read.\n");
         fclose(f);
         return 1;
     }
 
     // compare the files header bytes against our magic signature
-    if (strcmp(mbytes, "NARU1\n") != 0) {
+    if (strcmp(mbytes, "SOVIK/1\n") != 0) {
         fprintf(stderr, "invalid index file signature.\n");
         fclose(f);
         return 1;
@@ -81,32 +81,7 @@ int parse_index(const char *path, struct Index *index) {
 
     // read till EOF
     while (fgets(line, sizeof(line), f) != NULL) {
-        switch (line[0]) {
-        case 'P':
-            if (copy_index_field(pkg.name, sizeof(pkg.name), &line[2]) != 0) {
-                goto cleanup;
-            }
-
-            break;
-
-        case 'V':
-            if (copy_index_field(pkg.version, sizeof(pkg.version), &line[2]) != 0) {
-                goto cleanup;
-            }
-            break;
-
-        case 'D':
-            if (copy_index_field(pkg.description, sizeof(pkg.description), &line[2]) != 0) {
-                goto cleanup;
-            }
-            break;
-
-        case 'R':
-            if (copy_index_field(pkg.depends, sizeof(pkg.depends), &line[2]) != 0) {
-                goto cleanup;
-            }
-            break;
-        }
+        
     }
 
     fclose(f);

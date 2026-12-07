@@ -1,4 +1,2 @@
-build/main.o: \
-  src/main.c \
-  include/naru.h
-include/naru.h:
+build/main.o: src/main.c include/sovik.h
+include/sovik.h:

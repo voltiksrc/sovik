@@ -1,0 +1,50 @@
+.Dd December 5, 2026
+.Dt SOVIK 8
+.Os Sector 19
+.Sh NAME
+.Nm sovik
+.Nd binary package manager
+.Sh SYNOPSIS
+.Nm
+.Cm add
+.Ar package
+.Op Ar package ...
+.Nm
+.Cm del
+.Ar package
+.Op Ar package ...
+.Nm
+.Cm upd
+.Nm
+.Cm query
+.Ar package
+.Op Ar package ...
+.Nm
+.Op Ar option
+.Sh DESCRIPTION
+.Nm
+is a binary package manager written in C, designed for
+simplicity, fast package installation, and minimal dependencies.
+.Sh COMMANDS
+.Bl -tag -width "query" -compact
+.It Cm add
+Install packages.
+.It Cm del
+Remove packages.
+.It Cm upd
+Update installed packages.
+.It Cm query
+Search the package repository.
+.El
+.Sh OPTIONS
+.Bl -tag -width "--version" -compact
+.It Fl -help
+Display help information.
+.It Fl -version
+Display the version of
+.Nm .
+.El
+.Sh STATUS
+.Nm
+is under active development.
+Package management operations are not yet implemented.

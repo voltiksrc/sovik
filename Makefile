@@ -1,13 +1,15 @@
-# Makefile for naru and libnaru.
+# Makefile for sovik and libsovik.
 #
-# Build libnaru as a static library and link it against
-# the frontend. All generated files are kept under build/.
+# Build libsovik as a static library and link it against
+# the frontend. All generated files are kept under build/
+# except the executable itself.
 #
 # PREFIX and DESTDIR can be overridden at installation.
 
-CC := tcc
+CC := clang
+AR := llvm-ar
 
-TARGET := naru
+TARGET := sovik
 
 SRC_DIR := src
 BUILD_DIR := build
@@ -18,13 +20,14 @@ CLI_OBJECTS := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
 
 LIB_SRC := $(wildcard $(LIB_DIR)/*.c)
 LIB_OBJECTS := $(patsubst $(LIB_DIR)/%.c,$(BUILD_DIR)/$(LIB_DIR)/%.o,$(LIB_SRC))
-LIB_TARGET := $(BUILD_DIR)/libnaru.a
+LIB_TARGET := $(BUILD_DIR)/libsovik.a
 
 DEPS := $(CLI_OBJECTS:.o=.d) $(LIB_OBJECTS:.o=.d)
 
 CPPFLAGS := -Iinclude
-CFLAGS := -std=c17 -Wall -Wextra -Wpedantic -O2
-LDFLAGS :=
+CFLAGS := -std=c17 -Wall -Wextra -Wpedantic -Wmissing-prototypes -Wstrict-prototypes -O2 \
+		  -fcolor-diagnostics -Wshadow
+LDFLAGS := -fuse-ld=lld
 LDLIBS :=
 
 PREFIX ?= /usr/local
