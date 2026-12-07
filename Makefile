@@ -27,6 +27,7 @@ DEPS := $(CLI_OBJECTS:.o=.d) $(LIB_OBJECTS:.o=.d)
 CPPFLAGS := -Iinclude
 CFLAGS := -std=c17 -Wall -Wextra -Wpedantic -Wmissing-prototypes -Wstrict-prototypes -O2 \
 		  -fcolor-diagnostics -Wshadow
+
 LDFLAGS := -fuse-ld=lld
 LDLIBS :=
 
