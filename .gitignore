@@ -1,6 +1,12 @@
+# build artifacts
 /build/
 /sovik
 *.o
 *.a
 *.d/naru
 /build/
+
+# editor temporary files
+*.swp
+*.swo
+*~
