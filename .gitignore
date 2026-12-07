@@ -1,2 +1,6 @@
-/naru
+/build/
+/sovik
+*.o
+*.a
+*.d/naru
 /build/
