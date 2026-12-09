@@ -1,5 +1,7 @@
 # sovik
 
+SOVIK - Software Operations and Versioned Installation Kit
+
 A lightweight package manager for Sector 19, written in C with simplicity and maintainability in mind.
 
 ## Status
@@ -17,10 +19,11 @@ make
 ## Source layout
 
 ```text
-src/       Command-line interface
+cli/       Command-line interface
 lib/       Core library
 include/   Public headers
 man/       Manual pages
+tests/     Test files
 ```
 
 ## License
