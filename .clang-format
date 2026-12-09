@@ -1,9 +1,31 @@
 BasedOnStyle: LLVM
+Language: Cpp
+
+# Indentation
 IndentWidth: 4
 TabWidth: 4
-
 UseTab: Never
+ContinuationIndentWidth: 4
+
+# Braces
 BreakBeforeBraces: Attach
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+# Spacing
+SpaceBeforeParens: ControlStatements
+SpacesInParentheses: false
 PointerAlignment: Right
+DerivePointerAlignment: false
+
+# Layout
 ColumnLimit: 100
+MaxEmptyLinesToKeep: 1
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+IndentCaseLabels: true
+
+# Preserve include ordering
 SortIncludes: Never
+IncludeBlocks: Preserve

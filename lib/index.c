@@ -70,7 +70,7 @@ int parse_index(const char *path, struct Index *index) {
         fclose(f);
         return 1;
     }
- 
+
     /* compare the files header bytes against our magic signature */
     if (strcmp(mbytes, "SOVIK/1\n") != 0) {
         fprintf(stderr, "invalid index file signature.\n");
@@ -87,11 +87,11 @@ int parse_index(const char *path, struct Index *index) {
 
     /* parser state */
     bool in_package = false;
-    
+
     /* read till EOF */
     while (fgets(line, sizeof(line), f) != NULL) {
-       line_number++;
-        
+        line_number++;
+
         char *kw = line;
 
         while (isspace((unsigned char)*kw) != 0) {
@@ -121,7 +121,7 @@ int parse_index(const char *path, struct Index *index) {
         if (strcmp(kw, "package") == 0) {
             /* find the space so we can split the name from the version */
             char *v = strchr(value, ' ');
-            
+
             if (v == NULL) {
                 fprintf(stderr, "index:%zu: malformed package declaration!\n", line_number);
                 goto cleanup;
@@ -157,11 +157,31 @@ int parse_index(const char *path, struct Index *index) {
             }
 
             if (copy_index_field(pkg.version, sizeof(pkg.version), v) != 0) {
-                fprintf(stderr, "index:%zu package version exceeds maximum length!\n", line_number);
+                fprintf(stderr, "index:%zu: package version exceeds maximum length!\n",
+                        line_number);
                 goto cleanup;
             }
 
             in_package = true;
+        }
+
+        else if (strcmp(kw, "description") == 0) {
+            if (!in_package) {
+                fprintf(stderr,
+                        "index:%zu: unexpected description token outside package declaration!\n",
+                        line_number);
+                goto cleanup;
+            }
+            if (*value == '\0') {
+                fprintf(stderr, "index:%zu: expected description!\n", line_number);
+                goto cleanup;
+            }
+
+            if (copy_index_field(pkg.description, sizeof(pkg.description), value) != 0) {
+                fprintf(stderr, "index:%zu: package description exceeds maximum length!\n",
+                        line_number);
+                goto cleanup;
+            }
         }
     }
 
@@ -176,7 +196,7 @@ int parse_index(const char *path, struct Index *index) {
             goto cleanup;
         }
     }
-    
+
     fclose(f);
     return 0;
 

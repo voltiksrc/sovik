@@ -1,0 +1,7 @@
+SOVIK/1
+arch x86_64
+branch stable
+
+package vim 9.2-1
+package gcc 15.2.0-1
+package hello 2.12.3-1

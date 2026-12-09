@@ -1,67 +1,73 @@
-# Makefile for sovik and libsovik.
-#
-# Build libsovik as a static library and link it against
-# the frontend. All generated files are kept under build/
-# except the executable itself.
-#
-# PREFIX and DESTDIR can be overridden at installation.
+# Makefile for sovik and libsovik
 
 CC := clang
 AR := llvm-ar
 
-TARGET := sovik
-
-SRC_DIR := src
-BUILD_DIR := build
+CLI_DIR := cli
 LIB_DIR := lib
+BUILD_DIR := build
 
-SOURCES := $(wildcard $(SRC_DIR)/*.c)
-CLI_OBJECTS := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
-
-LIB_SRC := $(wildcard $(LIB_DIR)/*.c)
-LIB_OBJECTS := $(patsubst $(LIB_DIR)/%.c,$(BUILD_DIR)/$(LIB_DIR)/%.o,$(LIB_SRC))
+TARGET := $(BUILD_DIR)/sovik
 LIB_TARGET := $(BUILD_DIR)/libsovik.a
+TEST_TARGET := $(BUILD_DIR)/tests/test_index
 
-DEPS := $(CLI_OBJECTS:.o=.d) $(LIB_OBJECTS:.o=.d)
+CLI_SRC := $(wildcard $(CLI_DIR)/*.c)
+LIB_SRC := $(wildcard $(LIB_DIR)/*.c)
+
+CLI_OBJECTS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(CLI_SRC))
+LIB_OBJECTS := $(patsubst %.c,$(BUILD_DIR)/%.o,$(LIB_SRC))
+TEST_OBJECT := $(BUILD_DIR)/tests/test_index.o
+
+DEPS := $(CLI_OBJECTS:.o=.d) $(LIB_OBJECTS:.o=.d) $(TEST_OBJECT:.o=.d)
 
 CPPFLAGS := -Iinclude
-CFLAGS := -std=c17 -Wall -Wextra -Wpedantic -Wmissing-prototypes -Wstrict-prototypes -O2 \
-		  -fcolor-diagnostics -Wshadow
+CFLAGS := -std=c17 -Wall -Wextra -Wpedantic -Wmissing-prototypes \
+          -Wstrict-prototypes -O2 -fcolor-diagnostics -Wshadow
 
 LDFLAGS := -fuse-ld=lld
 LDLIBS :=
 
 PREFIX ?= /usr/local
 BINDIR := $(PREFIX)/bin
+MANDIR := $(PREFIX)/share/man/man8
 
 all: $(TARGET)
 
 $(TARGET): $(CLI_OBJECTS) $(LIB_TARGET)
 	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
-	@mkdir -p $(BUILD_DIR)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
-
+# build libsovik separately from the frontend
 $(LIB_TARGET): $(LIB_OBJECTS)
+	@mkdir -p $(@D)
 	$(AR) rcs $@ $^
 
-$(BUILD_DIR)/$(LIB_DIR)/%.o: $(LIB_DIR)/%.c
+$(BUILD_DIR)/%.o: %.c
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
+
+lib: $(LIB_TARGET)
+cli: $(TARGET)
+
+$(TEST_TARGET): $(TEST_OBJECT) $(LIB_TARGET)
+	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
+test: $(TEST_TARGET)
+	./$(TEST_TARGET)
 
 run: $(TARGET)
 	./$(TARGET)
 
 clean:
-	rm -rf $(BUILD_DIR) $(TARGET)
+	rm -rf $(BUILD_DIR)
 
 install: $(TARGET)
-	install -Dm755 $(TARGET) $(DESTDIR)$(BINDIR)/$(TARGET)
+	install -Dm755 $(TARGET) $(DESTDIR)$(BINDIR)/sovik
+	install -Dm644 man/sovik.8 $(DESTDIR)$(MANDIR)/sovik.8
 
 uninstall:
-	rm -f $(DESTDIR)$(BINDIR)/$(TARGET)
+	rm -f $(DESTDIR)$(BINDIR)/sovik
+	rm -f $(DESTDIR)$(MANDIR)/sovik.8
 
-.PHONY: all run clean install uninstall
+.PHONY: all lib cli test run clean install uninstall
 
 -include $(DEPS)
