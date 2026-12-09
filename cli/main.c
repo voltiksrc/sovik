@@ -5,7 +5,8 @@
 
 #define SOVIK_VERSION "0.1"
 
-static void help(void) {
+static void help(void)
+{
     puts("sovik - binary package manager");
     putchar('\n');
     puts("usage: sovik <commands|options> [packages...]");
@@ -21,7 +22,8 @@ static void help(void) {
     putchar('\n');
 }
 
-int main(int argc, char *argv[]) {
+int main(int argc, char *argv[])
+{
     if (argc < 2) {
         fprintf(stderr, "sovik: no options specified.\n");
         return 1;
@@ -75,5 +77,5 @@ int main(int argc, char *argv[]) {
     } else {
         fprintf(stderr, "sovik: unknown option or command '%s'\n", arg);
         return 1;
-    } 
+    }
 }

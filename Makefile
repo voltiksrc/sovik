@@ -22,10 +22,12 @@ DEPS := $(CLI_OBJECTS:.o=.d) $(LIB_OBJECTS:.o=.d) $(TEST_OBJECT:.o=.d)
 
 CPPFLAGS := -Iinclude
 CFLAGS := -std=c17 -Wall -Wextra -Wpedantic -Wmissing-prototypes \
-          -Wstrict-prototypes -O2 -fcolor-diagnostics -Wshadow
+          -Wstrict-prototypes -O2 -fcolor-diagnostics -Wshadow \
+          -Wformat=2 -Wconversion -Wundef -Wvla -Wcast-qual \
+          -MMD -MP
 
 LDFLAGS := -fuse-ld=lld
-LDLIBS :=
+LDLIBS := -lfetch
 
 PREFIX ?= /usr/local
 BINDIR := $(PREFIX)/bin
@@ -43,7 +45,7 @@ $(LIB_TARGET): $(LIB_OBJECTS)
 
 $(BUILD_DIR)/%.o: %.c
 	@mkdir -p $(@D)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 lib: $(LIB_TARGET)
 cli: $(TARGET)
@@ -53,6 +55,9 @@ $(TEST_TARGET): $(TEST_OBJECT) $(LIB_TARGET)
 
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
+
+format:
+	find cli lib include tests -type f \( -name '*.c' -o -name '*.h' \) -exec clang-format -i {} +
 
 run: $(TARGET)
 	./$(TARGET)
@@ -68,6 +73,6 @@ uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/sovik
 	rm -f $(DESTDIR)$(MANDIR)/sovik.8
 
-.PHONY: all lib cli test run clean install uninstall
+.PHONY: all lib cli test format run clean install uninstall
 
 -include $(DEPS)

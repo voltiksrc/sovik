@@ -11,7 +11,8 @@
 #include <stdbool.h>
 
 /* helper functions to handle index fields and appending values rather than overwriting them */
-static int copy_index_field(char *dest, size_t size, const char *value) {
+static int copy_index_field(char *dest, size_t size, const char *value)
+{
     size_t length = strcspn(value, "\n");
 
     if (length >= size) {
@@ -26,7 +27,8 @@ static int copy_index_field(char *dest, size_t size, const char *value) {
     return 0;
 }
 
-static int append_package(struct Index *index, const struct Package *pkg) {
+static int append_package(struct Index *index, const struct Package *pkg)
+{
     if (index->count == index->capacity) {
         size_t new = 0;
 
@@ -53,7 +55,8 @@ static int append_package(struct Index *index, const struct Package *pkg) {
     return 0;
 }
 
-int parse_index(const char *path, struct Index *index) {
+int parse_index(const char *path, struct Index *index)
+{
     /* open the index read only so we make no modifications to it */
     FILE *f = fopen(path, "r");
 

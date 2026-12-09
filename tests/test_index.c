@@ -3,7 +3,8 @@
 
 #include "sovik.h"
 
-int main(void) {
+int main(void)
+{
     struct Index index = {0};
 
     if (parse_index("tests/fixtures/test.index", &index) != 0) {
