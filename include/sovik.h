@@ -23,6 +23,27 @@ struct Index {
     size_t capacity;
 };
 
-int parse_index(const char *path, struct Index *index);
+enum sovik_error {
+    SOVIK_OK = 0,
+    SOVIK_ERR_MEMORY,
+    SOVIK_ERR_IO,
+    SOVIK_ERR_INVALID,
+    SOVIK_ERR_PARSE,
+    SOVIK_ERR_NETWORK,
+    SOVIK_ERR_NOT_FOUND,
+    SOVIK_ERR_CHECKSUM,
+};
+
+/* error diagnostics, line 0 if there is no source line */
+struct sovik_diagnostic {
+    size_t line;
+    char message[256];
+};
+
+/* initialize index, free index->packages even on failure, diagnostic can be NULL */
+enum sovik_error parse_index(const char *path, struct Index *index,
+                             struct sovik_diagnostic *diagnostic);
+
+const char *sovik_strerror(enum sovik_error error);
 
 #endif

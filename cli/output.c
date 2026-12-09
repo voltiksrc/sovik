@@ -11,6 +11,7 @@
 #define REMOVE "\033[31m-\033[0m "  // Red
 #define UPGRADE "\033[36mU\033[0m " // Cyan
 
+__attribute__((format(printf, 3, 0)))
 static void emit(FILE *stream, const char *prefix, const char *fmt, va_list args)
 {
     fputs(prefix, stream);

@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <errno.h>
 
 /* public data structs */
 #include "sovik.h"
@@ -11,12 +12,12 @@
 #include <stdbool.h>
 
 /* helper functions to handle index fields and appending values rather than overwriting them */
-static int copy_index_field(char *dest, size_t size, const char *value)
+static enum sovik_error copy_index_field(char *dest, size_t size, const char *value)
 {
     size_t length = strcspn(value, "\n");
 
     if (length >= size) {
-        return 1;
+        return SOVIK_ERR_PARSE;
     }
 
     memcpy(dest, value, length);
@@ -24,10 +25,10 @@ static int copy_index_field(char *dest, size_t size, const char *value)
     /* append the null terminator to our string */
     dest[length] = '\0';
 
-    return 0;
+    return SOVIK_OK;
 }
 
-static int append_package(struct Index *index, const struct Package *pkg)
+static enum sovik_error append_package(struct Index *index, const struct Package *pkg)
 {
     if (index->count == index->capacity) {
         size_t new = 0;
@@ -35,14 +36,21 @@ static int append_package(struct Index *index, const struct Package *pkg)
         if (index->capacity == 0) {
             new = 8;
         } else {
+            if (index->capacity > SIZE_MAX / 2) {
+                return SOVIK_ERR_MEMORY;
+            }
             new = index->capacity * 2;
+        }
+
+        if (new > SIZE_MAX / sizeof(struct Package)) {
+            return SOVIK_ERR_MEMORY;
         }
 
         /* double the capacity of the current package struct to fit new packages */
         struct Package *tmp = realloc(index->packages, new * sizeof(struct Package));
 
         if (tmp == NULL) {
-            return 1;
+            return SOVIK_ERR_MEMORY;
         }
 
         index->packages = tmp;
@@ -52,33 +60,54 @@ static int append_package(struct Index *index, const struct Package *pkg)
     index->packages[index->count] = *pkg;
     index->count += 1;
 
-    return 0;
+    return SOVIK_OK;
 }
 
-int parse_index(const char *path, struct Index *index)
+/* store the error details instead of printing them */
+static void set_diagnostic(struct sovik_diagnostic *diagnostic, size_t line, const char *message)
 {
+    if (diagnostic != NULL) {
+        diagnostic->line = line;
+        snprintf(diagnostic->message, sizeof(diagnostic->message), "%s", message);
+    }
+}
+
+enum sovik_error parse_index(const char *path, struct Index *index,
+                             struct sovik_diagnostic *diagnostic)
+{
+    enum sovik_error error = SOVIK_OK;
+
+    if (diagnostic != NULL) {
+        *diagnostic = (struct sovik_diagnostic){0};
+    }
+
+    if (path == NULL || index == NULL) {
+        set_diagnostic(diagnostic, 0, "Invalid index or path");
+        return SOVIK_ERR_INVALID;
+    }
+
     /* open the index read only so we make no modifications to it */
     FILE *f = fopen(path, "r");
 
     if (f == NULL) {
-        perror(path);
-        return 1;
+        set_diagnostic(diagnostic, 0, strerror(errno));
+        return SOVIK_ERR_IO;
     }
 
     /* create a magic bytes buffer to identify SOVIKINDEX files */
     char mbytes[9];
 
     if (fgets(mbytes, 9, f) == NULL) {
-        fprintf(stderr, "index file header could not be read.\n");
-        fclose(f);
-        return 1;
+        error = ferror(f) ? SOVIK_ERR_IO : SOVIK_ERR_PARSE;
+        set_diagnostic(diagnostic, 1, "Index file header could not be read");
+        goto cleanup;
     }
 
     /* compare the files header bytes against our magic signature */
     if (strcmp(mbytes, "SOVIK/1\n") != 0) {
-        fprintf(stderr, "invalid index file signature.\n");
-        fclose(f);
-        return 1;
+        error = SOVIK_ERR_PARSE;
+        set_diagnostic(diagnostic, 1, "Invalid index file signature");
+        goto cleanup;
     }
 
     struct Package pkg = {0};
@@ -114,7 +143,8 @@ int parse_index(const char *path, struct Index *index)
 
         /* seperate the keyword and value */
         if (value == NULL) {
-            fprintf(stderr, "index:%zu: missing field value!", line_number);
+            error = SOVIK_ERR_PARSE;
+            set_diagnostic(diagnostic, line_number, "missing field value");
             goto cleanup;
         }
 
@@ -126,7 +156,8 @@ int parse_index(const char *path, struct Index *index)
             char *v = strchr(value, ' ');
 
             if (v == NULL) {
-                fprintf(stderr, "index:%zu: malformed package declaration!\n", line_number);
+                error = SOVIK_ERR_PARSE;
+                set_diagnostic(diagnostic, line_number, "malformed package declaration");
                 goto cleanup;
             }
 
@@ -136,17 +167,21 @@ int parse_index(const char *path, struct Index *index)
 
             /* no one likes empty values, especially the parser */
             if (*v == '\0') {
-                fprintf(stderr, "index:%zu: expected version!\n", line_number);
+                error = SOVIK_ERR_PARSE;
+                set_diagnostic(diagnostic, line_number, "expected version");
                 goto cleanup;
             } else if (*value == '\0') {
-                fprintf(stderr, "index:%zu: expected name/value!\n", line_number);
+                error = SOVIK_ERR_PARSE;
+                set_diagnostic(diagnostic, line_number, "expected name/value");
                 goto cleanup;
             }
 
             /* append and reset values if already parsing */
             if (in_package) {
-                if (append_package(index, &pkg) != 0) {
-                    fprintf(stderr, "failed to allocate memory for dynamic package array!\n");
+                error = append_package(index, &pkg);
+                if (error != SOVIK_OK) {
+                    set_diagnostic(diagnostic, line_number,
+                                   "Failed to allocate memory for dynamic package array");
                     goto cleanup;
                 }
 
@@ -154,14 +189,15 @@ int parse_index(const char *path, struct Index *index)
                 memset(&pkg, 0, sizeof(pkg));
             }
 
-            if (copy_index_field(pkg.name, sizeof(pkg.name), value) != 0) {
-                fprintf(stderr, "index:%zu: package name exceeds maximum length!\n", line_number);
+            error = copy_index_field(pkg.name, sizeof(pkg.name), value);
+            if (error != SOVIK_OK) {
+                set_diagnostic(diagnostic, line_number, "package name exceeds maximum length");
                 goto cleanup;
             }
 
-            if (copy_index_field(pkg.version, sizeof(pkg.version), v) != 0) {
-                fprintf(stderr, "index:%zu: package version exceeds maximum length!\n",
-                        line_number);
+            error = copy_index_field(pkg.version, sizeof(pkg.version), v);
+            if (error != SOVIK_OK) {
+                set_diagnostic(diagnostic, line_number, "package version exceeds maximum length");
                 goto cleanup;
             }
 
@@ -170,40 +206,41 @@ int parse_index(const char *path, struct Index *index)
 
         else if (strcmp(kw, "description") == 0) {
             if (!in_package) {
-                fprintf(stderr,
-                        "index:%zu: unexpected description token outside package declaration!\n",
-                        line_number);
+                error = SOVIK_ERR_PARSE;
+                set_diagnostic(diagnostic, line_number,
+                               "unexpected description token outside package declaration");
                 goto cleanup;
             }
             if (*value == '\0') {
-                fprintf(stderr, "index:%zu: expected description!\n", line_number);
+                error = SOVIK_ERR_PARSE;
+                set_diagnostic(diagnostic, line_number, "expected description");
                 goto cleanup;
             }
 
-            if (copy_index_field(pkg.description, sizeof(pkg.description), value) != 0) {
-                fprintf(stderr, "index:%zu: package description exceeds maximum length!\n",
-                        line_number);
+            error = copy_index_field(pkg.description, sizeof(pkg.description), value);
+            if (error != SOVIK_OK) {
+                set_diagnostic(diagnostic, line_number,
+                               "package description exceeds maximum length");
                 goto cleanup;
             }
         }
     }
 
     if (ferror(f)) {
-        perror("failed to read file");
+        error = SOVIK_ERR_IO;
+        set_diagnostic(diagnostic, line_number, "Failed to read file");
         goto cleanup;
     }
 
     if (in_package) {
-        if (append_package(index, &pkg) != 0) {
-            fprintf(stderr, "failed to allocate memory for final package!\n");
+        error = append_package(index, &pkg);
+        if (error != SOVIK_OK) {
+            set_diagnostic(diagnostic, line_number, "Failed to allocate memory for final package");
             goto cleanup;
         }
     }
 
-    fclose(f);
-    return 0;
-
 cleanup:
     fclose(f);
-    return 1;
+    return error;
 }

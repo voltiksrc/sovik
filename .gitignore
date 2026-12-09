@@ -3,8 +3,9 @@
 /sovik
 *.o
 *.a
-*.d/naru
+*.d/sovik
 /build/
+/SOVIKINDEX
 
 # editor temporary files
 *.swp
