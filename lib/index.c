@@ -139,9 +139,44 @@ int parse_index(const char *path, struct Index *index) {
                 fprintf(stderr, "index:%zu: expected name/value!\n", line_number);
                 goto cleanup;
             }
+
+            /* append and reset values if already parsing */
+            if (in_package) {
+                if (append_package(index, &pkg) != 0) {
+                    fprintf(stderr, "failed to allocate memory for dynamic package array!\n");
+                    goto cleanup;
+                }
+
+                /* reset pkg for the next package */
+                memset(&pkg, 0, sizeof(pkg));
+            }
+
+            if (copy_index_field(pkg.name, sizeof(pkg.name), value) != 0) {
+                fprintf(stderr, "index:%zu: package name exceeds maximum length!\n", line_number);
+                goto cleanup;
+            }
+
+            if (copy_index_field(pkg.version, sizeof(pkg.version), v) != 0) {
+                fprintf(stderr, "index:%zu package version exceeds maximum length!\n", line_number);
+                goto cleanup;
+            }
+
+            in_package = true;
         }
     }
 
+    if (ferror(f)) {
+        perror("failed to read file");
+        goto cleanup;
+    }
+
+    if (in_package) {
+        if (append_package(index, &pkg) != 0) {
+            fprintf(stderr, "failed to allocate memory for final package!\n");
+            goto cleanup;
+        }
+    }
+    
     fclose(f);
     return 0;
 
