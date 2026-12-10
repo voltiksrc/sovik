@@ -17,6 +17,10 @@ Sovik is in early development and is not ready for production use.
 - LLD
 - libfetch (development headers)
 
+### Runtime
+- libc
+- libfetch
+
 ### Testing
 - Python 3
 
