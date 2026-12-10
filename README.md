@@ -2,18 +2,42 @@
 
 SOVIK - Software Operations and Versioned Installation Kit
 
-A lightweight package manager for Sector 19, written in C with simplicity and maintainability in mind.
+A lightweight package manager for Sector 19, written in C17 with simplicity and maintainability in mind.
 
 ## Status
 
 Sovik is in early development and is not ready for production use.
 
+## Dependencies
+
+### Build
+- GNU Make
+- LLVM
+- Clang
+- LLD
+- libfetch (development headers)
+
+### Testing
+- Python 3
+
 ## Building
 
-Requires Clang, LLVM and Make.
+Entire project:
 
 ```sh
 make
+```
+
+Just the library:
+
+```sh
+make lib
+```
+
+Just the cli:
+
+```sh
+make cli
 ```
 
 ## Source layout
