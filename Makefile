@@ -20,7 +20,7 @@ TEST_OBJECT := $(BUILD_DIR)/tests/test_index.o
 
 DEPS := $(CLI_OBJECTS:.o=.d) $(LIB_OBJECTS:.o=.d) $(TEST_OBJECT:.o=.d)
 
-CPPFLAGS := -Iinclude
+CPPFLAGS := -Iinclude -D_POSIX_C_SOURCE=200809L
 CFLAGS := -std=c17 -Wall -Wextra -Wpedantic -Wmissing-prototypes \
           -Wstrict-prototypes -O2 -fcolor-diagnostics -Wshadow \
           -Wformat=2 -Wconversion -Wundef -Wvla -Wcast-qual \

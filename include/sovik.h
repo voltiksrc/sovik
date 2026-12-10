@@ -44,6 +44,8 @@ struct sovik_diagnostic {
 enum sovik_error parse_index(const char *path, struct Index *index,
                              struct sovik_diagnostic *diagnostic);
 
+enum sovik_error sovik_download(const char *url, const char *dest, struct sovik_diagnostic *diagnostic);
+
 const char *sovik_strerror(enum sovik_error error);
 
 #endif
